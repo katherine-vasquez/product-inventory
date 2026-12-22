@@ -1,24 +1,25 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { badRequest, handleError } from "@/lib/api-errors";
+import { getPrisma } from "@/lib/prisma";
+import { toProduct, validateProduct } from "@/lib/products";
 
-const prisma = new PrismaClient();
-
-// GET /api/products -> obtener todos los productos
 export async function GET() {
-  const productos = await prisma.product.findMany();
-  return NextResponse.json(productos);
+  try {
+    const rows = await getPrisma().product.findMany({ orderBy: { name: "asc" } });
+    return NextResponse.json(rows.map(toProduct));
+  } catch (error) {
+    return handleError(error);
+  }
 }
 
-// POST /api/products -> crear un producto nuevo
 export async function POST(request: Request) {
-  const body = await request.json();
-  const nuevoProducto = await prisma.product.create({
-    data: {
-      nombre: body.nombre,
-      precio: body.precio,
-      stock: body.stock,
-      categoria: body.categoria,
-    },
-  });
-  return NextResponse.json(nuevoProducto, { status: 201 });
+  const { data, errors } = validateProduct(await request.json().catch(() => null));
+  if (errors) return badRequest(errors);
+
+  try {
+    const row = await getPrisma().product.create({ data });
+    return NextResponse.json(toProduct(row), { status: 201 });
+  } catch (error) {
+    return handleError(error);
+  }
 }
