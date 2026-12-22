@@ -21,8 +21,8 @@ Next.js 16, React 19, TypeScript, Prisma 7, MySQL 8, and Tailwind CSS 4.
 You need Node.js 22 or later and MySQL 8.
 
 ```bash
-git clone https://github.com/katherine-vasquez/api-productos.git
-cd api-productos
+git clone https://github.com/katherine-vasquez/product-inventory.git
+cd product-inventory
 npm install
 cp .env.example .env
 ```
